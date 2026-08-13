@@ -143,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (editingListing == null) {
                   addListing();
                 } else {
-                 // updateListing();
+                  updateListing();
                 }
               },
               child: const Text('Save'),
@@ -175,6 +175,23 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void updateListing() {
+    if (formKey.currentState!.validate()) {
+      setState(() {
+        editingListing!.type = selectedType!;
+        editingListing!.description = descriptionController.text.trim();
+        editingListing!.location = locationController.text.trim();
+      });
+
+      descriptionController.clear();
+      locationController.clear();
+      selectedType = null;
+      editingListing = null;
+
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -194,6 +211,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 return ListTile(
                   title: Text(listing.description),
                   subtitle: Text(listing.location),
+                  onTap: () {
+                    openListingDialog(listing: listing);
+                  },
                 );
               },
             ),
