@@ -192,6 +192,37 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void deleteListing(Listing listing) {
+    setState(() {
+      listings.remove(listing);
+    });
+  }
+
+  void confirmDelete(Listing listing) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete this listing?'),
+        content: const Text('This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              deleteListing(listing);
+              Navigator.pop(context);
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -214,6 +245,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: () {
                     openListingDialog(listing: listing);
                   },
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete),
+                    onPressed: () {
+                      confirmDelete(listing);
+                    },
+                  ),
                 );
               },
             ),
