@@ -45,11 +45,13 @@ class Listing {
 }
 
 const List<String> kCategories = [
-  'Electronics',
-  'Clothing & Accessories',
-  'Documents & IDs',
+  'Appliances',
+  'Clothing',
+  'IDs',
   'Keys',
-  'Bags & Wallets',
+  'Wallets'
+  'Bags',
+  'Accessories',
   'Other',
 ];
 
