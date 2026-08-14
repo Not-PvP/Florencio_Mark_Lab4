@@ -54,8 +54,18 @@ const List<String> kCategories = [
 ];
 
 const List<String> kMonthNames = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 String formatDate(DateTime date) {
@@ -91,9 +101,9 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: Colors.deepOrange,
-                ),
+            colorScheme: Theme.of(
+              context,
+            ).colorScheme.copyWith(primary: Colors.deepOrange),
           ),
           child: child!,
         );
@@ -143,60 +153,74 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  DropdownButtonFormField<String>(
-                    value: selectedType,
-                    decoration: InputDecoration(
-                      labelText: 'Type',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Colors.deepOrange),
-                      ),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'Lost', child: Text('Lost')),
-                      DropdownMenuItem(value: 'Found', child: Text('Found')),
-                    ],
-                    onChanged: (value) {
-                      setDialogState(() {
-                        selectedType = value;
-                      });
-                    },
+                  FormField<String>(
+                    initialValue: selectedType,
                     validator: (value) {
-                      if (value == null) {
+                      if (selectedType == null) {
                         return 'Please select Lost or Found';
                       }
                       return null;
                     },
-                  ),
-                  const SizedBox(height: 16),
-                  DropdownButtonFormField<String>(
-                    value: selectedCategory,
-                    decoration: InputDecoration(
-                      labelText: 'Category',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Colors.deepOrange),
-                      ),
-                    ),
-                    items: kCategories
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
-                    onChanged: (value) {
-                      setDialogState(() {
-                        selectedCategory = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null) {
-                        return 'Please select a category';
-                      }
-                      return null;
+                    builder: (fieldState) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[200],
+                              borderRadius: BorderRadius.circular(12),
+                              border: fieldState.hasError
+                                  ? Border.all(
+                                      color: Colors.red[700]!,
+                                      width: 1.2,
+                                    )
+                                  : null,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _typeSegment(
+                                    label: 'Lost',
+                                    icon: Icons.search_rounded,
+                                    selected: selectedType == 'Lost',
+                                    onTap: () {
+                                      setDialogState(() {
+                                        selectedType = 'Lost';
+                                      });
+                                      fieldState.didChange('Lost');
+                                    },
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _typeSegment(
+                                    label: 'Found',
+                                    icon: Icons.celebration_rounded,
+                                    selected: selectedType == 'Found',
+                                    onTap: () {
+                                      setDialogState(() {
+                                        selectedType = 'Found';
+                                      });
+                                      fieldState.didChange('Found');
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (fieldState.hasError)
+                            Padding(
+                              padding: const EdgeInsets.only(left: 12, top: 6),
+                              child: Text(
+                                fieldState.errorText!,
+                                style: TextStyle(
+                                  color: Colors.red[700],
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
                     },
                   ),
                   const SizedBox(height: 16),
@@ -294,7 +318,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   updateListing();
                 }
               },
-              child: Text('Save', style: GoogleFonts.fredoka(fontWeight: FontWeight.w600)),
+              child: Text(
+                'Save',
+                style: GoogleFonts.fredoka(fontWeight: FontWeight.w600),
+              ),
             ),
           ],
         ),
@@ -328,7 +355,9 @@ class _HomeScreenState extends State<HomeScreen> {
         SnackBar(
           content: const Text('Listing added'),
           backgroundColor: Colors.deepOrange,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }
@@ -356,7 +385,9 @@ class _HomeScreenState extends State<HomeScreen> {
         SnackBar(
           content: const Text('Listing updated'),
           backgroundColor: Colors.deepOrange,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
       );
     }
@@ -396,9 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Delete this listing?',
           style: GoogleFonts.fredoka(fontWeight: FontWeight.w600),
@@ -411,7 +440,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () {
               Navigator.pop(context);
             },
-            child: Text('Cancel', style: GoogleFonts.fredoka(color: Colors.grey[700])),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.fredoka(color: Colors.grey[700]),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -425,7 +457,10 @@ class _HomeScreenState extends State<HomeScreen> {
               deleteListing(listing);
               Navigator.pop(context);
             },
-            child: Text('Delete', style: GoogleFonts.fredoka(fontWeight: FontWeight.w600)),
+            child: Text(
+              'Delete',
+              style: GoogleFonts.fredoka(fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -477,6 +512,47 @@ class _HomeScreenState extends State<HomeScreen> {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
+        ),
+      ),
+    );
+  }
+
+  Widget _typeSegment({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final colors = label == 'Lost'
+        ? [Colors.red[600]!, Colors.deepOrange[400]!]
+        : [Colors.orange[400]!, Colors.amber[600]!];
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          gradient: selected ? LinearGradient(colors: colors) : null,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: selected ? Colors.white : Colors.grey[600],
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: GoogleFonts.fredoka(
+                fontWeight: FontWeight.w600,
+                color: selected ? Colors.white : Colors.grey[600],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -627,126 +703,152 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Opacity(
                         opacity: listing.claimed ? 0.55 : 1.0,
                         child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        leading: CircleAvatar(
-                          backgroundColor: isLost
-                              ? Colors.red[50]
-                              : Colors.amber[50],
-                          child: Icon(
-                            isLost ? Icons.search_rounded : Icons.celebration_rounded,
-                            color: isLost ? Colors.red[600] : Colors.amber[800],
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
                           ),
-                        ),
-                        title: Text(
-                          listing.description,
-                          style: GoogleFonts.fredoka(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                            decoration: listing.claimed
-                                ? TextDecoration.lineThrough
-                                : null,
+                          leading: CircleAvatar(
+                            backgroundColor: isLost
+                                ? Colors.red[50]
+                                : Colors.amber[50],
+                            child: Icon(
+                              isLost
+                                  ? Icons.search_rounded
+                                  : Icons.celebration_rounded,
+                              color: isLost
+                                  ? Colors.red[600]
+                                  : Colors.amber[800],
+                            ),
                           ),
-                        ),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          title: Text(
+                            listing.description,
+                            style: GoogleFonts.fredoka(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              decoration: listing.claimed
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.place_rounded,
+                                      size: 14,
+                                      color: Colors.grey[500],
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        listing.location,
+                                        style: GoogleFonts.fredoka(
+                                          color: Colors.grey[600],
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.local_offer_rounded,
+                                      size: 14,
+                                      color: Colors.grey[500],
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        listing.category,
+                                        style: GoogleFonts.fredoka(
+                                          color: Colors.grey[600],
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.calendar_today_rounded,
+                                      size: 13,
+                                      color: Colors.grey[500],
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        formatDate(listing.date),
+                                        style: GoogleFonts.fredoka(
+                                          color: Colors.grey[600],
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          isThreeLine: true,
+                          onTap: () {
+                            openListingDialog(listing: listing);
+                          },
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Row(
-                                children: [
-                                  Icon(Icons.place_rounded,
-                                      size: 14, color: Colors.grey[500]),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      listing.location,
-                                      style: GoogleFonts.fredoka(color: Colors.grey[600]),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                              // Drag handle: only this part of the row starts a
+                              // reorder, so tapping the rest of the card still
+                              // opens the edit dialog as before.
+                              ReorderableDragStartListener(
+                                index: index,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
                                   ),
-                                ],
+                                  child: Icon(
+                                    Icons.drag_indicator_rounded,
+                                    color: Colors.grey[400],
+                                  ),
+                                ),
                               ),
-                              const SizedBox(height: 2),
-                              Row(
-                                children: [
-                                  Icon(Icons.local_offer_rounded,
-                                      size: 14, color: Colors.grey[500]),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      listing.category,
-                                      style: GoogleFonts.fredoka(color: Colors.grey[600]),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
+                              listing.claimed
+                                  ? _claimedBadge()
+                                  : _typeBadge(isLost),
+                              IconButton(
+                                icon: Icon(
+                                  listing.claimed
+                                      ? Icons.undo_rounded
+                                      : Icons.task_alt_rounded,
+                                  color: Colors.grey[600],
+                                ),
+                                tooltip: listing.claimed
+                                    ? 'Mark as unclaimed'
+                                    : 'Mark as claimed',
+                                onPressed: () {
+                                  toggleClaimed(listing);
+                                },
                               ),
-                              const SizedBox(height: 2),
-                              Row(
-                                children: [
-                                  Icon(Icons.calendar_today_rounded,
-                                      size: 13, color: Colors.grey[500]),
-                                  const SizedBox(width: 4),
-                                  Expanded(
-                                    child: Text(
-                                      formatDate(listing.date),
-                                      style: GoogleFonts.fredoka(color: Colors.grey[600]),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
+                              IconButton(
+                                icon: Icon(
+                                  Icons.delete_outline_rounded,
+                                  color: Colors.grey[600],
+                                ),
+                                onPressed: () {
+                                  confirmDelete(listing);
+                                },
                               ),
                             ],
                           ),
                         ),
-                        isThreeLine: true,
-                        onTap: () {
-                          openListingDialog(listing: listing);
-                        },
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Drag handle: only this part of the row starts a
-                            // reorder, so tapping the rest of the card still
-                            // opens the edit dialog as before.
-                            ReorderableDragStartListener(
-                              index: index,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4),
-                                child: Icon(
-                                  Icons.drag_indicator_rounded,
-                                  color: Colors.grey[400],
-                                ),
-                              ),
-                            ),
-                            listing.claimed ? _claimedBadge() : _typeBadge(isLost),
-                            IconButton(
-                              icon: Icon(
-                                listing.claimed
-                                    ? Icons.undo_rounded
-                                    : Icons.task_alt_rounded,
-                                color: Colors.grey[600],
-                              ),
-                              tooltip: listing.claimed
-                                  ? 'Mark as unclaimed'
-                                  : 'Mark as claimed',
-                              onPressed: () {
-                                toggleClaimed(listing);
-                              },
-                            ),
-                            IconButton(
-                              icon: Icon(Icons.delete_outline_rounded, color: Colors.grey[600]),
-                              onPressed: () {
-                                confirmDelete(listing);
-                              },
-                            ),
-                          ],
-                        ),
                       ),
-                    ),
                     ),
                   );
                 },
