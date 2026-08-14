@@ -49,7 +49,7 @@ const List<String> kCategories = [
   'Clothing',
   'IDs',
   'Keys',
-  'Wallets'
+  'Wallets',
   'Bags',
   'Accessories',
   'Other',
@@ -223,6 +223,34 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                         ],
                       );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    value: selectedCategory,
+                    decoration: InputDecoration(
+                      labelText: 'Category',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Colors.deepOrange),
+                      ),
+                    ),
+                    items: kCategories
+                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                        .toList(),
+                    onChanged: (value) {
+                      setDialogState(() {
+                        selectedCategory = value;
+                      });
+                    },
+                    validator: (value) {
+                      if (value == null) {
+                        return 'Please select a category';
+                      }
+                      return null;
                     },
                   ),
                   const SizedBox(height: 16),
@@ -469,8 +497,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Lost items lean red/orange, Found items lean amber/yellow — keeps the
-  // whole app inside one warm palette instead of the old red/green split.
   Widget _typeBadge(bool isLost) {
     final colors = isLost
         ? [Colors.red[600]!, Colors.deepOrange[400]!]
@@ -656,10 +682,6 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              // SliverReorderableList lets each row be dragged up/down to
-              // reprioritize, while staying inside the same CustomScrollView
-              // as the SliverAppBar (a plain ReorderableListView can't mix
-              // with other slivers like that).
               sliver: SliverReorderableList(
                 itemCount: listings.length,
                 onReorder: (oldIndex, newIndex) {
@@ -691,13 +713,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
-                    // SliverReorderableList lifts the dragged row into an
-                    // Overlay while it's being moved, which sits outside the
-                    // Scaffold's Material — without this, ListTile throws
-                    // "No Material widget found" the moment you start
-                    // dragging. Wrapping the row itself keeps it self-
-                    // contained, transparent so it doesn't cover the
-                    // Container's rounded background/shadow above.
                     child: Material(
                       type: MaterialType.transparency,
                       borderRadius: BorderRadius.circular(18),
@@ -806,9 +821,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // Drag handle: only this part of the row starts a
-                              // reorder, so tapping the rest of the card still
-                              // opens the edit dialog as before.
                               ReorderableDragStartListener(
                                 index: index,
                                 child: Padding(
@@ -859,11 +871,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       floatingActionButton: SizedBox(
-        // A custom-sized circular button (68px) instead of the stock
-        // FloatingActionButton — the widget's own small/default/large
-        // presets (40/56/96) don't have anything in between, and 96 read as
-        // too big. Material + InkWell gives the same ripple/elevation feel
-        // at whatever size we want.
         width: 68,
         height: 68,
         child: Material(
